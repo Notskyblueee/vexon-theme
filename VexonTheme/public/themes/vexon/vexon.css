@@ -1,0 +1,317 @@
+/* ==========================================================================
+   VexonTheme  -  custom Pterodactyl theme (client panel + admin panel)
+   Everything is driven by CSS variables that vexon.js sets from the
+   customizer, so every option updates live without a rebuild.
+   ========================================================================== */
+
+:root {
+  --vx-accent: #8b5cf6;
+  --vx-accent2: #22d3ee;
+  --vx-hot: #ff2e93;
+  --vx-bg: #07060d;
+  --vx-surface: 18, 15, 32;          /* rgb triplet, used with alpha */
+  --vx-surface-alpha: .62;
+  --vx-blur: 16px;
+  --vx-radius: 14px;
+  --vx-glow: .55;                    /* 0 - 1 */
+  --vx-border: rgba(255, 255, 255, .08);
+  --vx-text: #ece9ff;
+  --vx-muted: #9b96bd;
+  --vx-font: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --vx-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --vx-speed: 1;
+  --vx-sidebar-w: 260px;
+}
+
+/* ---------- base ---------- */
+html, body {
+  background: var(--vx-bg) !important;
+  color: var(--vx-text) !important;
+  font-family: var(--vx-font) !important;
+  letter-spacing: .005em;
+}
+body { min-height: 100vh; }
+::selection { background: var(--vx-accent); color: #fff; }
+
+#app, .wrapper, .content-wrapper, .main-footer, .skin-blue .wrapper {
+  background: transparent !important;
+  position: relative; z-index: 1;
+}
+
+/* ---------- animated backgrounds (layer is injected by vexon.js) ---------- */
+#vx-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+#vx-bg .vx-layer { position: absolute; inset: 0; opacity: 0; transition: opacity .6s; }
+
+html[data-vx-bg="aurora"] #vx-bg .vx-aurora,
+html[data-vx-bg="grid"] #vx-bg .vx-grid,
+html[data-vx-bg="grid"] #vx-bg .vx-aurora-dim,
+html[data-vx-bg="particles"] #vx-bg .vx-aurora-dim,
+html[data-vx-bg="mesh"] #vx-bg .vx-mesh,
+html[data-vx-bg="sunset"] #vx-bg .vx-sunset { opacity: 1; }
+html[data-vx-bg="particles"] #vx-particles { opacity: 1; }
+
+.vx-aurora {
+  background:
+    radial-gradient(60% 50% at 15% 20%, color-mix(in srgb, var(--vx-accent) 45%, transparent), transparent 70%),
+    radial-gradient(50% 45% at 85% 15%, color-mix(in srgb, var(--vx-accent2) 38%, transparent), transparent 70%),
+    radial-gradient(55% 50% at 60% 95%, color-mix(in srgb, var(--vx-hot) 32%, transparent), transparent 70%);
+  filter: blur(40px) saturate(1.3);
+  animation: vx-drift calc(24s / var(--vx-speed)) ease-in-out infinite alternate;
+}
+.vx-aurora-dim {
+  background:
+    radial-gradient(50% 40% at 20% 10%, color-mix(in srgb, var(--vx-accent) 18%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 90% 90%, color-mix(in srgb, var(--vx-accent2) 14%, transparent), transparent 70%);
+}
+.vx-grid {
+  background-image:
+    linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%);
+  animation: vx-grid-move calc(14s / var(--vx-speed)) linear infinite;
+}
+.vx-mesh {
+  background: conic-gradient(from 0deg at 50% 50%, var(--vx-accent), var(--vx-accent2), var(--vx-hot), var(--vx-accent));
+  filter: blur(120px) saturate(1.2); opacity: .35 !important;
+  animation: vx-spin calc(40s / var(--vx-speed)) linear infinite;
+  transform-origin: 50% 50%; inset: -30% !important;
+}
+.vx-sunset {
+  background: linear-gradient(180deg, #07060d 0%, color-mix(in srgb, var(--vx-accent) 35%, #07060d) 55%, color-mix(in srgb, var(--vx-hot) 55%, #07060d) 100%);
+}
+#vx-particles { position: absolute; inset: 0; opacity: 0; transition: opacity .6s; }
+.vx-scan {
+  position: fixed; inset: 0; z-index: 9990; pointer-events: none; opacity: 0;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+}
+html[data-vx-scan="on"] .vx-scan { opacity: 1; }
+.vx-noise {
+  position: fixed; inset: 0; z-index: 9989; pointer-events: none; opacity: .05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+html[data-vx-noise="off"] .vx-noise { display: none; }
+
+#vx-cursor {
+  position: fixed; width: 420px; height: 420px; margin: -210px 0 0 -210px;
+  border-radius: 50%; pointer-events: none; z-index: 0; opacity: 0;
+  background: radial-gradient(circle, color-mix(in srgb, var(--vx-accent) 28%, transparent), transparent 65%);
+  transition: opacity .3s;
+}
+html[data-vx-cursor="on"] #vx-cursor { opacity: 1; }
+
+@keyframes vx-drift { from { transform: translate3d(-3%, -2%, 0) scale(1); } to { transform: translate3d(3%, 3%, 0) scale(1.12); } }
+@keyframes vx-grid-move { from { background-position: 0 0; } to { background-position: 44px 44px; } }
+@keyframes vx-spin { to { transform: rotate(360deg); } }
+@keyframes vx-rainbow { to { filter: hue-rotate(360deg); } }
+@keyframes vx-pulse { 0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--vx-accent) 55%, transparent); } 50% { box-shadow: 0 0 0 8px transparent; } }
+
+html[data-vx-rainbow="on"] body { animation: vx-rainbow calc(30s / var(--vx-speed)) linear infinite; }
+html[data-vx-anim="off"] *, html[data-vx-anim="off"] *::before, html[data-vx-anim="off"] *::after {
+  animation: none !important; transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #vx-bg .vx-layer, body { animation: none !important; }
+}
+
+/* ---------- glass surfaces: client panel ---------- */
+/* Pterodactyl's React UI uses generated class names, so we match by substring. */
+[class*="NavigationBar"], [class*="SubNavigation"],
+[class*="TitledGreyBox"], [class*="GreyRowBox"], [class*="ServerRow"],
+[class*="ContentBox"], [class*="Modal"] > div, [class*="Card"], [class*="StatBlock"],
+[class*="SettingsContainer"], [class*="PageContentBlock"] > div > div[class*="Box"],
+.bg-neutral-900, .bg-neutral-800, .bg-neutral-700, .bg-neutral-600,
+div[class*="bg-neutral-"], div[class*="bg-gray-"] {
+  background: rgba(var(--vx-surface), var(--vx-surface-alpha)) !important;
+  -webkit-backdrop-filter: blur(var(--vx-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--vx-blur)) saturate(1.4);
+  border-color: var(--vx-border) !important;
+}
+[class*="TitledGreyBox"], [class*="GreyRowBox"], [class*="ServerRow"],
+[class*="ContentBox"], [class*="StatBlock"], [class*="Card"] {
+  border-radius: var(--vx-radius) !important;
+  border: 1px solid var(--vx-border) !important;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+[class*="GreyRowBox"]:hover, [class*="ServerRow"]:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--vx-accent) 70%, transparent) !important;
+  box-shadow: 0 10px 40px -10px color-mix(in srgb, var(--vx-accent) calc(var(--vx-glow) * 100%), transparent);
+}
+[class*="NavigationBar"] {
+  border-bottom: 1px solid var(--vx-border) !important;
+  box-shadow: 0 6px 30px -12px color-mix(in srgb, var(--vx-accent) calc(var(--vx-glow) * 100%), transparent) !important;
+}
+[class*="SubNavigation"] a.active, [class*="NavigationBar"] a.active {
+  color: #fff !important;
+  box-shadow: inset 0 -2px 0 var(--vx-accent) !important;
+  text-shadow: 0 0 18px var(--vx-accent);
+}
+
+/* ---------- glass surfaces: admin panel (AdminLTE) ---------- */
+.skin-blue .main-header .navbar, .skin-blue .main-header .logo,
+.skin-blue .main-sidebar, .skin-blue .left-side,
+.box, .small-box, .modal-content, .nav-tabs-custom, .callout, .info-box {
+  background: rgba(var(--vx-surface), var(--vx-surface-alpha)) !important;
+  -webkit-backdrop-filter: blur(var(--vx-blur)); backdrop-filter: blur(var(--vx-blur));
+  border-color: var(--vx-border) !important;
+  color: var(--vx-text) !important;
+}
+.box, .small-box, .modal-content, .info-box, .callout { border-radius: var(--vx-radius) !important; border: 1px solid var(--vx-border) !important; }
+.box-header, .box-footer, .box-header.with-border { border-color: var(--vx-border) !important; background: transparent !important; color: var(--vx-text) !important; }
+.box.box-primary, .box.box-info { border-top: 2px solid var(--vx-accent) !important; }
+.box:hover { box-shadow: 0 10px 40px -14px color-mix(in srgb, var(--vx-accent) calc(var(--vx-glow) * 100%), transparent); }
+.skin-blue .sidebar-menu > li.header { background: transparent !important; color: var(--vx-muted) !important; }
+.skin-blue .sidebar-menu > li > a { color: var(--vx-text) !important; border-left: 3px solid transparent; transition: all .2s; }
+.skin-blue .sidebar-menu > li:hover > a, .skin-blue .sidebar-menu > li.active > a {
+  background: color-mix(in srgb, var(--vx-accent) 18%, transparent) !important;
+  border-left-color: var(--vx-accent) !important; color: #fff !important;
+}
+.skin-blue .sidebar-menu .treeview-menu { background: rgba(0,0,0,.25) !important; }
+.table, .table > tbody > tr > td, .table > thead > tr > th { border-color: var(--vx-border) !important; color: var(--vx-text) !important; }
+.table-hover > tbody > tr:hover { background: color-mix(in srgb, var(--vx-accent) 10%, transparent) !important; }
+.content-header > h1 { font-weight: 700; letter-spacing: -.01em; }
+.content-header > h1 > small { color: var(--vx-muted) !important; }
+.content-header > .breadcrumb > li > a { color: var(--vx-muted) !important; }
+.main-footer { border-top: 1px solid var(--vx-border) !important; color: var(--vx-muted) !important; }
+
+/* ---------- typography & links ---------- */
+h1, h2, h3, h4, h5 { font-family: var(--vx-font) !important; color: var(--vx-text); }
+a { transition: color .15s, text-shadow .15s; }
+a:hover { text-shadow: 0 0 14px color-mix(in srgb, var(--vx-accent) 70%, transparent); }
+.text-neutral-300, .text-neutral-400, .text-neutral-500, .text-muted, .text-gray-400 { color: var(--vx-muted) !important; }
+code, pre, kbd, .font-mono { font-family: var(--vx-mono) !important; }
+
+/* ---------- forms ---------- */
+input:not([type=checkbox]):not([type=radio]), select, textarea, .form-control {
+  background: rgba(255,255,255,.04) !important;
+  border: 1px solid var(--vx-border) !important;
+  color: var(--vx-text) !important;
+  border-radius: calc(var(--vx-radius) * .7) !important;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+input:focus, select:focus, textarea:focus, .form-control:focus {
+  outline: none !important;
+  background: rgba(255,255,255,.07) !important;
+  border-color: var(--vx-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vx-accent) 30%, transparent),
+              0 0 24px -4px color-mix(in srgb, var(--vx-accent) calc(var(--vx-glow) * 100%), transparent) !important;
+}
+::placeholder { color: color-mix(in srgb, var(--vx-muted) 70%, transparent) !important; }
+
+/* ---------- buttons ---------- */
+button[class*="Button"], .btn, button[type=submit], a[class*="Button"] {
+  border-radius: calc(var(--vx-radius) * .7) !important;
+  transition: transform .15s, box-shadow .2s, filter .2s !important;
+  font-weight: 600;
+}
+button[class*="Button"]:not(:disabled):hover, .btn:hover { transform: translateY(-1px); filter: brightness(1.12); }
+button[class*="Button"]:not(:disabled):active, .btn:active { transform: translateY(0) scale(.98); }
+.btn-primary, button[class*="Button"][class*="primary"], button[class*="Button"][class*="blue"] {
+  background: linear-gradient(135deg, var(--vx-accent), color-mix(in srgb, var(--vx-accent) 55%, var(--vx-accent2))) !important;
+  border: 0 !important; color: #fff !important;
+  box-shadow: 0 8px 30px -8px color-mix(in srgb, var(--vx-accent) calc(var(--vx-glow) * 100%), transparent) !important;
+}
+.btn-success, button[class*="Button"][class*="green"] { background: linear-gradient(135deg,#10b981,#22d3ee) !important; border: 0 !important; }
+.btn-danger, button[class*="Button"][class*="red"] { background: linear-gradient(135deg,#ef4444,var(--vx-hot)) !important; border: 0 !important; }
+
+/* ---------- console, status dots, progress ---------- */
+[class*="Terminal"], #terminal, .xterm {
+  border-radius: var(--vx-radius) !important;
+  background: rgba(3, 3, 8, .78) !important;
+  border: 1px solid var(--vx-border);
+  font-family: var(--vx-mono) !important;
+}
+html[data-vx-terminal="matrix"] .xterm { filter: hue-rotate(0deg) sepia(1) saturate(6) hue-rotate(70deg) brightness(.95); }
+html[data-vx-terminal="neon"] .xterm { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--vx-accent2) 60%, transparent)); }
+[class*="StatusIndicator"], [class*="StatusDot"] { animation: vx-pulse 2.4s infinite; }
+.progress, [class*="ProgressBar"] { background: rgba(255,255,255,.06) !important; border-radius: 999px !important; overflow: hidden; }
+.progress-bar, [class*="ProgressBar"] > div {
+  background: linear-gradient(90deg, var(--vx-accent), var(--vx-accent2)) !important;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--vx-accent) 70%, transparent);
+}
+
+/* ---------- scrollbar ---------- */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--vx-accent) 70%, transparent) transparent; }
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--vx-accent) 65%, transparent); border-radius: 99px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- login page ---------- */
+[class*="LoginFormContainer"], [class*="LoginContainer"], form[class*="Login"] {
+  background: rgba(var(--vx-surface), calc(var(--vx-surface-alpha) + .1)) !important;
+  -webkit-backdrop-filter: blur(calc(var(--vx-blur) * 1.5)); backdrop-filter: blur(calc(var(--vx-blur) * 1.5));
+  border: 1px solid var(--vx-border) !important;
+  border-radius: calc(var(--vx-radius) * 1.6) !important;
+  box-shadow: 0 30px 90px -30px color-mix(in srgb, var(--vx-accent) calc(var(--vx-glow) * 100%), transparent) !important;
+}
+.login-box, .login-box-body { background: transparent !important; color: var(--vx-text) !important; }
+
+/* ---------- layout variants (set via data-vx-layout) ---------- */
+html[data-vx-layout="compact"] [class*="ContentContainer"] { max-width: 1100px !important; }
+html[data-vx-layout="compact"] .box-header, html[data-vx-layout="compact"] .box-body { padding: 8px 12px !important; }
+html[data-vx-layout="wide"] [class*="ContentContainer"] { max-width: 1600px !important; }
+html[data-vx-layout="floating"] .main-sidebar { margin: 12px 0 12px 12px; height: calc(100vh - 24px) !important; border-radius: var(--vx-radius); border: 1px solid var(--vx-border); }
+html[data-vx-layout="floating"] [class*="NavigationBar"] { margin: 12px auto; max-width: calc(100% - 24px); border-radius: var(--vx-radius); }
+
+/* ---------- border styles ---------- */
+html[data-vx-border="neon"] [class*="TitledGreyBox"], html[data-vx-border="neon"] [class*="GreyRowBox"], html[data-vx-border="neon"] .box {
+  border-color: var(--vx-accent) !important;
+  box-shadow: 0 0 calc(24px * var(--vx-glow)) -2px color-mix(in srgb, var(--vx-accent) 60%, transparent), inset 0 0 18px -10px var(--vx-accent);
+}
+html[data-vx-border="gradient"] [class*="TitledGreyBox"], html[data-vx-border="gradient"] .box {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(rgba(var(--vx-surface), calc(var(--vx-surface-alpha) + .2)), rgba(var(--vx-surface), calc(var(--vx-surface-alpha) + .2))) padding-box,
+    linear-gradient(135deg, var(--vx-accent), var(--vx-accent2), var(--vx-hot)) border-box !important;
+}
+html[data-vx-border="none"] [class*="TitledGreyBox"], html[data-vx-border="none"] [class*="GreyRowBox"], html[data-vx-border="none"] .box { border-color: transparent !important; }
+
+/* ---------- Vexon customizer UI ---------- */
+#vx-fab {
+  position: fixed; right: 20px; bottom: 20px; z-index: 99999;
+  width: 52px; height: 52px; border-radius: 50%; border: 0; cursor: pointer;
+  background: linear-gradient(135deg, var(--vx-accent), var(--vx-hot)); color: #fff;
+  font-size: 22px; display: grid; place-items: center;
+  box-shadow: 0 10px 34px -6px var(--vx-accent);
+  transition: transform .3s;
+}
+#vx-fab:hover { transform: rotate(90deg) scale(1.08); }
+#vx-panel {
+  position: fixed; right: 20px; bottom: 84px; z-index: 99999;
+  width: 340px; max-width: calc(100vw - 24px); max-height: min(78vh, 720px);
+  display: none; flex-direction: column; overflow: hidden;
+  background: rgba(10, 8, 20, .92); backdrop-filter: blur(22px);
+  border: 1px solid var(--vx-border); border-radius: 18px;
+  box-shadow: 0 30px 80px -20px #000, 0 0 60px -20px var(--vx-accent);
+  color: var(--vx-text); font: 13px/1.4 var(--vx-font);
+}
+#vx-panel.open { display: flex; }
+#vx-panel header { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--vx-border); }
+#vx-panel header b { font-size: 15px; letter-spacing: .02em; background: linear-gradient(90deg, var(--vx-accent), var(--vx-accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#vx-panel .vx-body { padding: 10px 16px 16px; overflow-y: auto; }
+#vx-panel h6 { margin: 16px 0 8px; color: var(--vx-muted); font-size: 11px; font-weight: 600; }
+#vx-panel label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; }
+#vx-panel input[type=range] { width: 150px; accent-color: var(--vx-accent); padding: 0 !important; }
+#vx-panel input[type=color] { width: 44px; height: 26px; padding: 0 !important; border: 0 !important; background: none !important; cursor: pointer; }
+#vx-panel select, #vx-panel input[type=text] { width: 150px; padding: 5px 8px; }
+#vx-panel .vx-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#vx-panel .vx-preset {
+  height: 44px; border-radius: 10px; border: 2px solid transparent; cursor: pointer;
+  font-size: 10px; font-weight: 700; color: #fff; text-shadow: 0 1px 4px #000;
+}
+#vx-panel .vx-preset:hover { border-color: #fff; }
+#vx-panel .vx-row { display: flex; gap: 8px; margin-top: 14px; }
+#vx-panel .vx-row button, #vx-panel header button {
+  flex: 1; padding: 8px; border-radius: 10px; cursor: pointer; color: var(--vx-text);
+  background: rgba(255,255,255,.06); border: 1px solid var(--vx-border); font: inherit;
+}
+#vx-panel .vx-row button:hover, #vx-panel header button:hover { background: color-mix(in srgb, var(--vx-accent) 30%, transparent); }
+#vx-panel header button { flex: none; padding: 4px 10px; }
+#vx-panel .vx-switch { appearance: none; width: 38px; height: 22px; border-radius: 99px; background: rgba(255,255,255,.14); position: relative; cursor: pointer; transition: background .2s; border: 0 !important; padding: 0 !important; }
+#vx-panel .vx-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
+#vx-panel .vx-switch:checked { background: var(--vx-accent) !important; }
+#vx-panel .vx-switch:checked::after { transform: translateX(16px); }
